@@ -655,11 +655,20 @@
   .phone-controls .bottom-row .btn{flex:1;min-height:54px}
   .phone-controls .bottom-spacer{min-height:54px}
   .phone-controls .referee-answer-box{
-    min-height:66px;display:flex;align-items:center;justify-content:center;gap:10px;
+    min-height:66px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
     border:2px solid #6b5a1e;background:rgba(255,165,31,.1);border-radius:16px;
     padding:8px 16px;text-align:center;
   }
   .phone-controls .referee-answer-box .referee-answer{margin:0}
+  .phone-controls .referee-answer-label{
+    font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);
+  }
+  /* Wie beoordeelt (beheerder, scheidsrechter of — bij nog twee spelers —
+     de tegenstander) moet antwoord + juist/fout meteen in beeld hebben,
+     zonder scrollen: de eigen naamknop wordt dan compacter. */
+  .phone-wrap.playing .phone-card.judging .own-buzz{
+    height:min(36dvh,400px);min-height:220px;
+  }
   .phone-conn-banner{
     position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:20;
     background:rgba(225,29,72,.92);color:#fff;font-weight:700;border-radius:999px;
@@ -998,8 +1007,9 @@
             <option value="30" selected>30 vragen — aanbevolen</option>
             <option value="40">40 vragen — lang spel, groot bestand</option>
           </select>
-          <small>Per thema één vraagsoort (foto, meerkeuze, vier woorden, geluid, omschrijving of aanvullen),
-          opbouwend van eenvoudig naar moeilijk. Vragen komen nooit twee keer terug.</small>
+          <small>Per thema één vraagsoort, opbouwend van eenvoudig naar moeilijk. Foto's benoemen is de norm,
+          zoals in The Floor; alleen een thema dat zich echt niet leent tot foto's krijgt een andere soort
+          (meerkeuze, vier woorden, geluid, omschrijving of aanvullen). Vragen komen nooit twee keer terug.</small>
         </label>
         <div style="margin-top:14px">
           <span style="font-weight:600">Leeftijd van de deelnemers</span>
@@ -1077,7 +1087,8 @@
       </button>
     </div>
     <p class="sub" id="demoNote" style="margin:10px 0 0">De voorbeeldquiz zet 6 spelers met eigen thema's klaar
-       (dieren, muziek, sport, eten, film en geschiedenis), zodat je het spel meteen kan testen.</p>
+       (dieren, muziek, sport, eten, film en geschiedenis) — bijna allemaal fotothema's zoals in The Floor,
+       met muziek als geluidsthema — zodat je het spel meteen kan testen.</p>
   </section>
 
   <!-- ============ 3. TELEFOONS ============ -->
@@ -1119,9 +1130,10 @@
     </div>
     <div class="lobby-roster" id="lobbyRoster" aria-live="polite"></div>
     <p class="sub" style="margin:16px 0 0"><strong style="color:var(--ink)">Beheerder:</strong> één speler kiest
-       “Ik ben beheerder”, speelt gewoon mee en beoordeelt in elk duel juist of fout op zijn telefoon
-       (hij ziet daar ook het juiste antwoord). Speelt de beheerder zelf het duel, dan neemt een
-       scheidsrechter dat over.</p>
+       “Ik ben beheerder”, speelt gewoon mee en beoordeelt in elk duel juist of fout op zijn telefoon,
+       waar hij ook het juiste antwoord ziet staan. Speelt de beheerder zelf het duel, dan neemt een
+       scheidsrechter dat over. Zijn er nog maar twee spelers over, dan zijn die om beurten beheerder
+       voor elkaar: wie niet aan de beurt is, ziet het antwoord op zijn telefoon en tikt juist of fout.</p>
     <div class="btnrow" style="margin-top:18px">
       <button type="button" class="btn" id="testSoundBtn">Test stem + piep</button>
     </div>
@@ -1355,15 +1367,15 @@ themeList,
 "",
 "OPDRACHT PER THEMA",
 "- Maak voor elk thema exact "+q+" vragen, allemaal over dat thema en over niets anders. Het thema is exact wat de speler gekozen heeft: wie \"wielrennen\" koos, krijgt vragen over wielrennen, geen algemene sportvragen.",
-"- Kies per thema precies één vraagsoort en gebruik die voor alle "+q+" vragen van dat thema. Verdeel de soorten evenwichtig over de thema's, zodat niet elk thema dezelfde soort krijgt: wissel foto, meerkeuze, vier woorden, geluid, omschrijving en aanvullen af, voor zover de soort bij het thema past. Een geluidsthema kan alleen als er echt herkenbare fragmenten bij het thema bestaan; een fotothema alleen als er herkenbare foto's van de antwoorden bestaan.",
+"- Kies per thema precies één vraagsoort en gebruik die voor alle "+q+" vragen van dat thema. FOTO'S ZIJN DE NORM, zoals in The Floor op tv: kies standaard voor elk thema de soort \"foto\". Verdeel de soorten dus NIET evenwichtig en wissel niet af voor de afwisseling. Alleen als een thema zich echt niet leent tot herkenbare foto's (bv. abstracte begrippen, spreekwoorden of jaartallen) mag je voor dat thema uitwijken naar een andere soort (meerkeuze, vier woorden, geluid, omschrijving of aanvullen); dat blijft een uitzondering: hoogstens één op de vier thema's, en alleen als het echt nodig is. Lenen alle thema's zich tot foto's, dan zijn alle thema's fotothema's. Twijfel je of een thema fotogeniek is, kies dan toch foto en zoek herkenbare personen, voorwerpen, dieren, plekken, gerechten of logo's binnen dat thema.",
 "- Bouw binnen elk thema op van eenvoudig naar moeilijk: eerst "+easy+" eenvoudige vragen, dan "+mid+" middelmatige, dan "+hard+" moeilijke. De volgorde in de JSON is de speelvolgorde, dus zet ze echt in die opbouw.",
 "- "+ageCalibration(),
 "- Antwoorden zijn kort en eenduidig (één woord of een korte naam), zodat de beheerder ze snel kan beoordelen. Zet aanvaardbare varianten in \"alternatieven\" (bv. alleen de familienaam, met of zonder lidwoord).",
 "- Geen enkele vraag of antwoord mag twee keer voorkomen, ook niet verdeeld over thema's. Controleer dat zelf voor je het bestand maakt.",
 "- De vraagtekst mag het antwoord nooit verraden of bevatten.",
 "",
-"DE ZES VRAAGSOORTEN (veld \"soort\" per thema, exact één van deze waarden)",
-"1. \"foto\" — foto benoemen. Vraag bv. \"Wie herken je op deze foto?\" of \"Wat zie je hier?\". Voeg per vraag \"wikipedia\" toe: de exacte titel van het Nederlandstalige Wikipedia-artikel over het antwoord, zodat de app zelf een herkenbare foto ophaalt (bv. \"Eddy Merckx\", \"Atomium\"). Vermijd doorverwijspagina's: zet er zo nodig een toevoeging tussen haakjes bij. Kies alleen onderwerpen waarvan je zeker weet dat er een herkenbare foto bestaat. Een \"foto\"-veld met een rechtstreekse https-url mag alleen als je die url exact en zeker weet; verzin nooit een url.",
+"DE ZES VRAAGSOORTEN (veld \"soort\" per thema, exact één van deze waarden; \"foto\" is de standaardkeuze, de andere vijf alleen als uitzondering voor een thema dat zich echt niet leent tot foto's)",
+"1. \"foto\" — foto benoemen, de standaard voor vrijwel elk thema. Vraag bv. \"Wie herken je op deze foto?\" of \"Wat zie je hier?\". Voeg per vraag \"wikipedia\" toe: de exacte titel van het Nederlandstalige Wikipedia-artikel over het antwoord, zodat de app zelf een herkenbare foto ophaalt (bv. \"Eddy Merckx\", \"Atomium\"). Vermijd doorverwijspagina's: zet er zo nodig een toevoeging tussen haakjes bij. Kies alleen onderwerpen waarvan je zeker weet dat er een herkenbare foto bestaat. Een \"foto\"-veld met een rechtstreekse https-url mag alleen als je die url exact en zeker weet; verzin nooit een url.",
 "2. \"meerkeuze\" — korte vraag met exact 4 opties in \"opties\"; het juiste antwoord staat ook in \"antwoord\" en is letterlijk één van de opties. De foute opties zijn geloofwaardig maar duidelijk fout voor wie het weet. Varieer de plaats van het juiste antwoord.",
 "3. \"vierwoorden\" — vier aanwijzingen in \"woorden\" (exact 4 korte woorden of woordgroepen) die samen naar één object of begrip leiden, bv. [\"wiel\",\"ketting\",\"stuur\",\"zadel\"] met antwoord \"fiets\". De vraagtekst is bv. \"Welk woord hoort bij deze vier woorden?\". Maak de aanwijzingen in het begin herkenbaar en later subtieler.",
 "4. \"geluid\" — geluidsfragment. Voeg per vraag \"liedje\" toe met de zoekterm \"Artiest - Titel\" van een liedje dat zeker op iTunes/Apple Music staat; de app zoekt en speelt zelf een fragment af. Vraag bv. \"Van welk liedje hoor je een fragment?\" (antwoord = de titel, zet ook \"Artiest - Titel\" in \"alternatieven\") of \"Wie zingt dit fragment?\" (antwoord = de artiest). Kies alleen heel herkenbare fragmenten. Een \"geluid\"-veld met een rechtstreekse https-url naar een mp3 mag alleen als je die url exact en zeker weet; verzin nooit een url.",
@@ -1377,11 +1389,11 @@ themeList,
 "    { \"thema\": \"<exact thema van speler 1>\", \"soort\": \"foto\", \"vragen\": [",
 "      { \"vraag\": \"Wie herken je op deze foto?\", \"antwoord\": \"Eddy Merckx\", \"alternatieven\": [\"Merckx\"], \"wikipedia\": \"Eddy Merckx\" }",
 "    ] },",
-"    { \"thema\": \"<exact thema van speler 2>\", \"soort\": \"meerkeuze\", \"vragen\": [",
-"      { \"vraag\": \"In welke stad staat het Atomium?\", \"antwoord\": \"Brussel\", \"opties\": [\"Antwerpen\",\"Brussel\",\"Gent\",\"Luik\"] }",
+"    { \"thema\": \"<exact thema van speler 2>\", \"soort\": \"foto\", \"vragen\": [",
+"      { \"vraag\": \"Wat zie je hier?\", \"antwoord\": \"Atomium\", \"alternatieven\": [\"het Atomium\"], \"wikipedia\": \"Atomium\" }",
 "    ] },",
-"    { \"thema\": \"<exact thema van speler 3>\", \"soort\": \"vierwoorden\", \"vragen\": [",
-"      { \"vraag\": \"Welk woord hoort bij deze vier woorden?\", \"antwoord\": \"fiets\", \"woorden\": [\"wiel\",\"ketting\",\"stuur\",\"zadel\"] }",
+"    { \"thema\": \"<exact thema van speler 3>\", \"soort\": \"foto\", \"vragen\": [",
+"      { \"vraag\": \"Welk dier zie je hier?\", \"antwoord\": \"Olifant\", \"alternatieven\": [\"de olifant\"], \"wikipedia\": \"Afrikaanse olifant\" }",
 "    ] }",
 "  ]",
 "}",
@@ -1389,6 +1401,7 @@ themeList,
 "ZELFCONTROLE VOOR JE HET BESTAND MAAKT",
 "- Staan alle "+themes.length+" thema's erin, letterlijk zoals hierboven, elk met exact "+q+" vragen?",
 "- Heeft elk thema één soort, en klopt elk veld bij die soort (wikipedia bij foto, 4 opties bij meerkeuze, 4 woorden bij vierwoorden, liedje bij geluid)?",
+"- Zijn minstens drie op de vier thema's fotothema's, en is elk niet-fotothema echt ongeschikt voor herkenbare foto's? Zo niet, zet dat thema alsnog om naar \"foto\".",
 "- Bouwt elk thema echt op van eenvoudig naar moeilijk, passend bij de leeftijd?",
 "- Komt geen vraag of antwoord twee keer voor en verraadt geen vraagtekst het antwoord?",
 "Klopt iets niet, pas het aan tot het wel klopt. Lever daarna alleen het bestand floor.json."
@@ -1453,6 +1466,13 @@ function validateQuiz(data){
     else if(vragen.length<config.qPerTheme&&!quizQuietCounts) warnings.push(label+" heeft "+vragen.length+" vragen in plaats van "+config.qPerTheme+". Dat kan volstaan, maar als het thema vaak uitgedaagd wordt, raken de vragen op.");
     quiz.themas.push({thema:theme,speler:names[i],soort:soort,vragen:vragen});
   });
+  /* Foto's zijn de norm in The Floor: waarschuw als de quiz vooral uit
+     andere vraagsoorten bestaat, zodat opnieuw genereren een keuze is. */
+  var fotoThemes=quiz.themas.filter(function(t){return t.soort==="foto";}).length;
+  if(quiz.themas.length>=3&&fotoThemes<Math.ceil(quiz.themas.length*3/4))
+    warnings.push("Let op: maar "+fotoThemes+" van de "+quiz.themas.length+" thema's zijn fotothema's. "+
+      "In The Floor zijn foto's de norm en horen andere vraagsoorten alleen bij thema's die zich echt "+
+      "niet lenen tot foto's. Genereer opnieuw met de prompt als je meer foto's wil.");
   var extra=rawThemes.filter(function(t){
     return t&&t.thema&&themes.map(normalize).indexOf(normalize(t.thema))<0;
   });
@@ -2076,9 +2096,10 @@ function bindMediaControls(q){
 
 
 /* ================= voorbeeldquiz =================
-   Zes spelers met eigen thema, elk een andere vraagsoort, vragen
-   opbouwend van eenvoudig naar moeilijk. Zodat het spel meteen te
-   testen is zonder eerst vragen te genereren. */
+   Zes spelers met eigen thema, bijna allemaal fotothema's zoals in
+   The Floor (muziek als geluidsthema), vragen opbouwend van eenvoudig
+   naar moeilijk. Zodat het spel meteen te testen is zonder eerst
+   vragen te genereren. */
 function demoSetup(){
   var demo=[
     ["Emma","Dieren"],["Liam","Muziek"],["Noor","Sport"],
@@ -2096,16 +2117,7 @@ function demoQuiz(){
     return {vraag:"Van welk liedje hoor je een fragment?",antwoord:titel,
       alternatieven:[artiest+" - "+titel],liedje:artiest+" - "+titel};
   }
-  function mc(vraag,antwoord,opties){ return {vraag:vraag,antwoord:antwoord,opties:opties}; }
-  function vier(antwoord,woorden){
-    return {vraag:"Welk woord hoort bij deze vier woorden?",antwoord:antwoord,woorden:woorden};
-  }
-  function oms(omschrijving,antwoord,alternatieven){
-    return {vraag:omschrijving,antwoord:antwoord,alternatieven:alternatieven||[]};
-  }
-  function aanv(zin,antwoord,alternatieven){
-    return {vraag:zin,antwoord:antwoord,alternatieven:alternatieven||[]};
-  }
+
   return {titel:"The Floor Quiz — voorbeeld",themas:[
     {thema:"Dieren",soort:"foto",vragen:[
       foto("Welk dier zie je hier?","Hond",["de hond"]),
@@ -2139,69 +2151,69 @@ function demoQuiz(){
       lied("The Rolling Stones","Paint It Black"),
       lied("Jacques Brel","Ne me quitte pas")
     ]},
-    {thema:"Sport",soort:"meerkeuze",vragen:[
-      mc("Hoeveel spelers van één ploeg staan er tegelijk op een voetbalveld?","11",["9","10","11","12"]),
-      mc("In welke sport draag je een judogi?","Judo",["Karate","Judo","Taekwondo","Boksen"]),
-      mc("Hoe lang is een marathon ongeveer?","42 kilometer",["26 kilometer","32 kilometer","42 kilometer","50 kilometer"]),
-      mc("Welke kleur trui draagt de leider in de Ronde van Frankrijk?","Geel",["Groen","Geel","Roze","Rood"]),
-      mc("In welke stad vonden de eerste moderne Olympische Spelen plaats, in 1896?","Athene",["Rome","Parijs","Athene","Londen"]),
-      mc("Hoeveel sets moet je minstens winnen in een tenniswedstrijd bij de mannen op een grandslamtoernooi?","3",["2","3","4","5"]),
-      mc("Welke Belg won de Ronde van Frankrijk vijf keer?","Eddy Merckx",["Roger De Vlaeminck","Eddy Merckx","Freddy Maertens","Lucien Van Impe"]),
-      mc("Hoe heet de lijn waarachter je in basketbal drie punten scoort?","Driepuntslijn",["Vrijworplijn","Driepuntslijn","Middellijn","Strafworplijn"]),
-      mc("In welk jaar won België voor het eerst een olympische gouden medaille in hockey bij de mannen?","2020",["2016","2020","2024","2012"]),
-      mc("Welke zwemslag is de snelste?","Vrije slag",["Schoolslag","Rugslag","Vlinderslag","Vrije slag"]),
-      mc("Hoeveel holes heeft een volledige golfbaan meestal?","18",["9","12","18","24"]),
-      mc("Wie won als eerste Belg de groene trui in de Ronde van Frankrijk?","Freddy Maertens",["Eddy Merckx","Freddy Maertens","Tom Boonen","Philippe Gilbert"]),
-      mc("In welke sport gebruik je een 'shuttlecock'?","Badminton",["Squash","Badminton","Tafeltennis","Volleybal"]),
-      mc("Hoeveel minuten duurt een gewone ijshockeywedstrijd, zonder verlengingen?","60 minuten",["40 minuten","50 minuten","60 minuten","80 minuten"])
+    {thema:"Sport",soort:"foto",vragen:[
+      foto("Wie herken je op deze foto?","Lionel Messi",["Messi"]),
+      foto("Wie herken je op deze foto?","Cristiano Ronaldo",["Ronaldo"]),
+      foto("Wie herken je op deze foto?","Roger Federer",["Federer"]),
+      foto("Wie herken je op deze foto?","Serena Williams",["Williams"]),
+      foto("Wie herken je op deze foto?","Usain Bolt",["Bolt"]),
+      foto("Wie herken je op deze foto?","Eddy Merckx",["Merckx"]),
+      foto("Wie herken je op deze foto?","Kim Clijsters",["Clijsters"]),
+      foto("Wie herken je op deze foto?","Wout van Aert",["Van Aert"]),
+      foto("Wie herken je op deze foto?","Remco Evenepoel",["Evenepoel"]),
+      foto("Wie herken je op deze foto?","Michael Phelps",["Phelps"]),
+      foto("Wie herken je op deze foto?","Simone Biles",["Biles"]),
+      foto("Wie herken je op deze foto?","Justine Henin",["Henin"]),
+      foto("Wie herken je op deze foto?","Tadej Pogačar",["Pogačar","Pogacar"]),
+      foto("Wie herken je op deze foto?","Mathieu van der Poel",["Van der Poel"])
     ]},
-    {thema:"Eten",soort:"vierwoorden",vragen:[
-      vier("pizza",["deeg","tomaat","kaas","oven"]),
-      vier("friet",["aardappel","olie","zout","mayonaise"]),
-      vier("pannenkoek",["bloem","ei","melk","pan"]),
-      vier("sushi",["rijst","vis","zeewier","sojasaus"]),
-      vier("spaghetti",["pasta","tomatensaus","gehakt","parmezaan"]),
-      vier("croissant",["bladerdeeg","boter","maantje","bakker"]),
-      vier("tiramisu",["mascarpone","koffie","cacao","Italië"]),
-      vier("paella",["rijst","saffraan","zeevoedsel","Spanje"]),
-      vier("guacamole",["avocado","limoen","koriander","Mexico"]),
-      vier("ratatouille",["aubergine","courgette","paprika","Provence"]),
-      vier("bouillabaisse",["vissoep","saffraan","Marseille","knoflook"]),
-      vier("kimchi",["gefermenteerde kool","chili","Korea","knoflook"]),
-      vier("moussaka",["aubergine","gehakt","bechamelsaus","Griekenland"]),
-      vier("ceviche",["rauwe vis","limoensap","ui","Peru"])
+    {thema:"Eten",soort:"foto",vragen:[
+      foto("Welk gerecht zie je hier?","Pizza",["de pizza"]),
+      foto("Welk gerecht zie je hier?","Sushi",["de sushi"]),
+      foto("Welk gerecht zie je hier?","Croissant",["de croissant"]),
+      foto("Welk gerecht zie je hier?","Spaghetti",["de spaghetti"]),
+      foto("Welk gerecht zie je hier?","Pannenkoek",["de pannenkoek"]),
+      foto("Welk gerecht zie je hier?","Friet",["de friet","frieten"]),
+      foto("Welk gerecht zie je hier?","Tiramisu",["de tiramisu"]),
+      foto("Welk gerecht zie je hier?","Paella",["de paella"]),
+      foto("Welk gerecht zie je hier?","Guacamole",["de guacamole"]),
+      foto("Welk gerecht zie je hier?","Ratatouille",["de ratatouille"]),
+      foto("Welk gerecht zie je hier?","Kimchi",["de kimchi"]),
+      foto("Welk gerecht zie je hier?","Moussaka",["de moussaka"]),
+      foto("Welk gerecht zie je hier?","Bouillabaisse",["de bouillabaisse"]),
+      foto("Welk gerecht zie je hier?","Ceviche",["de ceviche"])
     ]},
-    {thema:"Film",soort:"omschrijving",vragen:[
-      oms("De film waarin een visje genaamd Nemo verdwaalt in de oceaan.","Finding Nemo",["Op zoek naar Nemo","Nemo"]),
-      oms("De tovenaarsleerling met een litteken in de vorm van een bliksem.","Harry Potter"),
-      oms("De film over een schip dat tegen een ijsberg vaart en zinkt.","Titanic"),
-      oms("De animatiefilm waarin speelgoed tot leven komt als de mensen weg zijn.","Toy Story"),
-      oms("De filmreeks over een familie die superhelden is en dat geheim moet houden.","The Incredibles",["De Incredibles"]),
-      oms("De film waarin een rat in Parijs droomt van kok worden.","Ratatouille"),
-      oms("De sciencefictionfilm waarin mensen in een gesimuleerde werkelijkheid leven en een rode of blauwe pil kunnen kiezen.","The Matrix",["Matrix"]),
-      oms("De film over een jonge leeuw die koning wordt na de dood van zijn vader.","The Lion King",["De Leeuwenkoning","Lion King"]),
-      oms("De film waarin een hobbit met een ring op reis gaat naar de Doemberg.","The Lord of the Rings",["In de ban van de ring","Lord of the Rings"]),
-      oms("De film van Steven Spielberg over een park met gekloonde dinosaurussen.","Jurassic Park"),
-      oms("De animatiefilm over een meisje dat in het hiernamaals van haar Mexicaanse familie belandt.","Coco"),
-      oms("De film waarin een pianist en een actrice hun dromen najagen in Los Angeles.","La La Land"),
-      oms("De Koreaanse film over een arme familie die binnendringt in het huis van een rijke familie.","Parasite"),
-      oms("De film van Orson Welles uit 1941 over krantenmagnaat Charles Foster Kane.","Citizen Kane")
+    {thema:"Film",soort:"foto",vragen:[
+      foto("Wie herken je op deze foto?","Tom Hanks",["Hanks"]),
+      foto("Wie herken je op deze foto?","Julia Roberts",["Roberts"]),
+      foto("Wie herken je op deze foto?","Leonardo DiCaprio",["DiCaprio"]),
+      foto("Wie herken je op deze foto?","Brad Pitt",["Pitt"]),
+      foto("Wie herken je op deze foto?","Angelina Jolie",["Jolie"]),
+      foto("Wie herken je op deze foto?","Emma Watson",["Watson"]),
+      foto("Wie herken je op deze foto?","Morgan Freeman",["Freeman"]),
+      foto("Wie herken je op deze foto?","Meryl Streep",["Streep"]),
+      foto("Wie herken je op deze foto?","Johnny Depp",["Depp"]),
+      foto("Wie herken je op deze foto?","Scarlett Johansson",["Johansson"]),
+      foto("Wie herken je op deze foto?","Robert De Niro",["De Niro"]),
+      foto("Wie herken je op deze foto?","Audrey Hepburn",["Hepburn"]),
+      foto("Wie herken je op deze foto?","Charlie Chaplin",["Chaplin"]),
+      foto("Wie herken je op deze foto?","Daniel Day-Lewis",["Day-Lewis"])
     ]},
-    {thema:"Geschiedenis",soort:"aanvullen",vragen:[
-      aanv("De Eerste Wereldoorlog begon in het jaar …","1914"),
-      aanv("De Tweede Wereldoorlog eindigde in het jaar …","1945"),
-      aanv("De eerste mens op de maan was …","Neil Armstrong",["Armstrong"]),
-      aanv("België werd onafhankelijk in het jaar …","1830"),
-      aanv("De Berlijnse Muur viel in het jaar …","1989"),
-      aanv("De Romeinse keizer die in 44 voor Christus vermoord werd, heette Julius …","Caesar",["Julius Caesar"]),
-      aanv("De Franse Revolutie begon met de bestorming van de …","Bastille"),
-      aanv("Het schip waarmee Columbus in 1492 Amerika bereikte, heette de Santa …","Maria",["Santa Maria"]),
-      aanv("De uitvinder van de boekdrukkunst met losse letters was Johannes …","Gutenberg"),
-      aanv("De slag bij Waterloo, waar Napoleon definitief verslagen werd, was in het jaar …","1815"),
-      aanv("De eerste Belgische koning was Leopold …","de Eerste",["Leopold I","1","I"]),
-      aanv("De Verenigde Naties werden opgericht in het jaar …","1945"),
-      aanv("De Magna Carta werd ondertekend in het jaar …","1215"),
-      aanv("Het West-Romeinse Rijk viel in het jaar …","476")
+    {thema:"Geschiedenis",soort:"foto",vragen:[
+      foto("Welk bouwwerk of welke plek herken je hier?","Eiffeltoren",["de Eiffeltoren"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Vrijheidsbeeld",["het Vrijheidsbeeld"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Big Ben",["de Big Ben"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Colosseum",["het Colosseum"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Taj Mahal",["de Taj Mahal"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Chinese Muur",["de Chinese Muur","Grote Muur","Grote Chinese Muur"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Machu Picchu"),
+      foto("Welk bouwwerk of welke plek herken je hier?","Parthenon",["het Parthenon"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Stonehenge"),
+      foto("Welk bouwwerk of welke plek herken je hier?","Alhambra",["het Alhambra"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Angkor Wat"),
+      foto("Welk bouwwerk of welke plek herken je hier?","Paaseiland"),
+      foto("Welk bouwwerk of welke plek herken je hier?","Sagrada Família",["de Sagrada Familia"]),
+      foto("Welk bouwwerk of welke plek herken je hier?","Göbekli Tepe")
     ]}
   ]};
 }
@@ -2561,8 +2573,16 @@ function opponentsOf(name){
   });
   return out;
 }
+function finalTwoDuel(){
+  return !!(G&&G.challenger&&G.opponent&&alivePlayers().length===2);
+}
 function judgeName(){
   if(!G||!G.duel) return hostAdminName||"";
+  /* Nog maar twee spelers over: ze zijn om beurten beheerder voor elkaar.
+     Wie niet aan de beurt is, ziet het antwoord op zijn telefoon en
+     beoordeelt de tegenstander juist of fout. */
+  if(finalTwoDuel())
+    return G.duel.turn===G.challenger?G.opponent:G.challenger;
   var pair=[G.challenger,G.opponent];
   if(hostAdminName&&pair.indexOf(hostAdminName)<0) return hostAdminName;
   /* Scheidsrechter alleen als de beheerder zelf duelleert; zonder
@@ -3146,7 +3166,10 @@ function renderGame(){
       ', opbouwend van eenvoudig naar moeilijk). Om beurten antwoorden, elk '+
       config.duelSeconds+' seconden. Juist: beurt naar de ander. Fout of pas: 3 seconden eraf en een nieuwe vraag. '+
       esc(G.challenger)+' begint.</p>';
-    if(hostAdminName&&[G.challenger,G.opponent].indexOf(hostAdminName)>=0){
+    if(finalTwoDuel()){
+      html+='<p class="hint">Nog twee spelers: jullie zijn om beurten beheerder voor elkaar. '+
+        'Wie niet aan de beurt is, ziet het antwoord op zijn telefoon en tikt daar juist, fout of pas.</p>';
+    }else if(hostAdminName&&[G.challenger,G.opponent].indexOf(hostAdminName)>=0){
       var cands=refereeCandidates();
       if(cands.length){
         html+='<div class="referee-select"><label class="field">Beheerder '+esc(hostAdminName)+
@@ -3158,7 +3181,7 @@ function renderGame(){
         html+='<p class="hint">Er is geen derde speler als scheidsrechter: beoordeel op dit scherm.</p>';
       }
     }else if(judge){
-      html+='<p class="hint">Beheerder <strong>'+esc(judge)+'</strong> beoordeelt juist of fout op de telefoon.</p>';
+      html+='<p class="hint">Beheerder <strong>'+esc(judge)+'</strong> ziet het antwoord op zijn telefoon en beoordeelt daar juist of fout.</p>';
     }else{
       html+='<p class="hint">Nog geen beheerder verbonden: beoordeel met de knoppen op dit scherm.</p>';
     }
@@ -3178,7 +3201,7 @@ function renderGame(){
         ? '<p class="answer-reveal">Antwoord: <strong>'+esc(q.antwoord)+"</strong>"+
           (q.alternatieven&&q.alternatieven.length?" (ook goed: "+esc(q.alternatieven.join(", "))+")":"")+"</p>"
         : '<p class="answer-reveal"><button type="button" class="btn ghost" id="showAnswerBtn">Toon antwoord op dit scherm</button>'+
-          (judgeName()?' <span>('+esc(judgeName())+' ziet het antwoord op de telefoon)</span>':"")+"</p>");
+          (judgeName()?' <span>('+esc(judgeName())+' ziet het antwoord op de telefoon en beoordeelt daar)</span>':"")+"</p>");
   }
   else if(G.phase==="duel-end"){
     var ld=G.lastDuel;
@@ -3812,7 +3835,7 @@ function phoneStatusText(st){
       ?"Duel zo meteen: "+st.challenger+" tegen "+st.opponent
       :"Duel: "+st.challenger+" tegen "+st.opponent+" — kijk naar de tv";
   if(st.phase==="duel"&&st.duel){
-    if(st.judgeName===me) return "Jij beoordeelt — aan de beurt: "+st.duel.turn;
+    if(st.judgeName===me) return "Jij bent beheerder voor "+st.duel.turn+" — antwoord hieronder, tik juist of fout";
     if(st.duel.turn===me) return "Jij bent aan de beurt — antwoord hardop! Tik hier voor pas (−3)";
     if(st.challenger===me||st.opponent===me) return st.duel.turn+" is aan de beurt — wacht";
     return "Duel bezig: "+st.challenger+" tegen "+st.opponent+" — kijk naar de tv";
@@ -3833,6 +3856,7 @@ function ownButtonHTML(st){
   var inDuel=st.phase==="duel"&&(st.challenger===me||st.opponent===me);
   var cls="waiting";
   if(myTurn) cls="green";
+  else if(st.phase==="duel"&&st.judgeName===me) cls="ready";
   else if(inDuel) cls="red";
   else if(st.phase==="choose"&&st.challenger===me) cls="ready";
   else if(st.phase==="duel-end"&&st.lastDuel&&st.lastDuel.winner===me) cls="ready";
@@ -3887,7 +3911,8 @@ function phoneControlsHTML(st,meAdmin){
   /* Beoordelaar: antwoord + juist/fout/pas. */
   if(st.phase==="duel"&&st.judgeName===me){
     var hasAnswer=refereeData&&st.duel&&refereeData.serial===st.duel.serial;
-    html+='<div class="referee-answer-box"><span class="referee-answer">'+
+    html+='<div class="referee-answer-box"><span class="referee-answer-label">Antwoord</span>'+
+      '<span class="referee-answer">'+
       (hasAnswer?esc(refereeData.answer):"…")+"</span></div>"+
       (hasAnswer&&refereeData.alternatieven&&refereeData.alternatieven.length
         ?'<p class="phone-sub">Ook goed: '+esc(refereeData.alternatieven.join(", "))+"</p>":"")+
@@ -3940,6 +3965,7 @@ function phoneControlsHTML(st,meAdmin){
 }
 function renderPhone(){
   var app=$("phoneApp"); if(!app) return;
+  app.classList.remove("judging");
   var st=playerState;
   $("joinWrap").classList.toggle("playing",!!(st&&playerName));
   if(!st){
@@ -3996,6 +4022,7 @@ function renderPhone(){
     return;
   }
   var meAdmin=st.adminName===playerName;
+  if(st.phase==="duel"&&st.judgeName===playerName) app.classList.add("judging");
   app.innerHTML=
     (playerDisconnected?'<div class="phone-conn-banner">Verbinding weg — opnieuw verbinden…</div>':"")+
     ownButtonHTML(st)+
